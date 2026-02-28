@@ -1,0 +1,54 @@
+import streamlit as st
+import math
+
+# ตั้งค่าหน้าแอป
+st.set_page_config(page_title="Elephant Age Estimator", page_icon="🐘")
+
+st.title("🐘 ระบบประเมินอายุและขนาดช้างป่า")
+st.markdown("### พื้นที่เขตรักษาพันธุ์สัตว์ป่าตะเบาะ-ห้วยใหญ่")
+st.write("อ้างอิงเกณฑ์ทางกายภาพ: ไสว วังหงษา และกัลยาณี (2569)")
+
+# ส่วนรับข้อมูล (Sidebar หรือ Main Panel)
+st.sidebar.header("📥 กรอกข้อมูลที่วัดได้จากพื้นที่")
+footprint_dia = st.sidebar.number_input("เส้นผ่านศูนย์กลางรอยเท้าหน้า (cm)", min_value=0.0, value=25.0, step=0.5)
+dung_dia = st.sidebar.number_input("เส้นผ่านศูนย์กลางก้อนมูลเฉลี่ย (cm)", min_value=0.0, value=10.0, step=0.5)
+
+# ส่วนการคำนวณ Logic
+def calculate_age(f_dia, d_dia):
+    # คำนวณความสูงไหล่ (สูตรสมมติจากค่าเฉลี่ยทางเรขาคณิต)
+    shoulder_height = 2 * (math.pi * f_dia)
+    
+    # เกณฑ์จำแนกช่วงวัย (Decision Logic)
+    if f_dia < 20 or d_dia < 8:
+        status = "ลูกช้าง (Calf)"
+        age_range = "0 - 5 ปี"
+        color = "green"
+    elif f_dia < 35 or d_dia < 12:
+        status = "ช้างวัยรุ่น (Juvenile)"
+        age_range = "6 - 15 ปี"
+        color = "blue"
+    else:
+        status = "ช้างโตเต็มวัย (Adult)"
+        age_range = "มากกว่า 15 ปี"
+        color = "orange"
+        
+    return shoulder_height, status, age_range, color
+
+height, status, age, color = calculate_age(footprint_dia, dung_dia)
+
+# ส่วนแสดงผล (Output)
+st.divider()
+col1, col2 = st.columns(2)
+
+with col1:
+    st.metric(label="ความสูงไหล่โดยประมาณ", value=f"{height:.1f} cm")
+    st.write(f"**ช่วงวัย:** :{color}[{status}]")
+
+with col2:
+    st.metric(label="อายุโดยประมาณ", value=age)
+
+# ส่วนอธิบายเพิ่มเติมแบบ Interactive
+st.info(f"💡 **คำแนะนำในการสังเกต:** หากพบรอยเท้าขนาด {footprint_dia} cm และมูลขนาด {dung_dia} cm ช้างตัวนี้มีแนวโน้มเป็น {status}")
+
+# กราฟเปรียบเทียบขนาด (Visual Aid)
+st.progress(min(footprint_dia / 50, 1.0), text="ระดับการเติบโตเทียบกับตัวเต็มวัย")
